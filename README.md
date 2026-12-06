@@ -2,7 +2,7 @@
 
 A highly available web platform on AWS, defined entirely in CloudFormation, running a small Node.js/Express API on ECS Fargate across two Availability Zones.
 
-> **Status:** deployed, measured and torn down on real AWS in November 2026, in five sessions: dev from my laptop, dev from GitHub Actions, prod with failover tests, prod again for the dashboard and a second database failover, and dev with a Multi-AZ database to measure the fix. Nothing is running now. Every deploy time, latency and failover figure in this README was measured, and says how and when; the full log, including what went wrong, is in [docs/measurements.md](docs/measurements.md). Real spend is still to come from AWS billing. Prices in [Design decisions](#design-decisions-and-trade-offs) are dated list prices, not measurements.
+> **Status:** deployed, measured and torn down on real AWS in November 2026, in five sessions: dev from my laptop, dev from GitHub Actions, prod with failover tests, prod again for the dashboard and a second database failover, and dev with a Multi-AZ database to measure the fix. Nothing is running now. Every deploy time, latency and failover figure in this README was measured, and says how and when; the full log, including what went wrong, is in [docs/measurements.md](docs/measurements.md). Real spend, from AWS billing, was [$2.49](#cost), all of it paid by Free plan credits. Prices in [Design decisions](#design-decisions-and-trade-offs) are dated list prices, not measurements.
 
 ## Contents
 
@@ -242,9 +242,18 @@ Everything ran on the AWS Free plan's credits, so nothing could be charged to a 
 | 2. Dev, deployed by GitHub Actions | 17 November 2026 | about 61 minutes |
 | 3. Prod and failover tests | 17 November 2026 | 2 hours 15 minutes |
 | 4. Prod for the dashboard and a second RDS failover | 17 November 2026 | 2 hours 37 minutes, over an hour of it waiting for DNS delegation |
+| 5. Dev with a Multi-AZ database, two RDS failovers | 18 November 2026 | 1 hour 25 minutes |
 | Account stacks (security, cicd) | since 16 November 2026 | still up, by design |
 
-**Real spend: not known yet.** At 12:56 UTC on 17 November, after all three sessions, the credit balance and both budgets still showed no usage, because AWS billing data lags. I will add the figures from AWS billing once they appear, and not before. I checked the main list prices behind the monthly totals in [Design decisions](#design-decisions-and-trade-offs) against the AWS Price List again on 17 November 2026; they had not changed.
+**Real spend: $2.49** from 16 November to 6 December 2026, from Cost Explorer on 6 December. Credits paid all of it:
+
+| What | Cost |
+|---|---|
+| Sessions 1 to 4 (16–17 November; billing cannot split them) | $1.71 |
+| Session 5 (18 November) | about $0.13 |
+| Account stacks from 18 November to 6 December (their cost before that is in the session rows) | about $0.65 |
+
+The account stacks cost about $1.12 a month while nothing else runs, nearly all of it the audit KMS key. Usage inside the free tier is billed at $0, so on an account without the Free plan the same sessions would cost more. The figures by day and service, and how I read them, are in [measurements.md](docs/measurements.md#spend-read-from-aws-billing-on-6-december-2026). I checked the main list prices behind the monthly totals in [Design decisions](#design-decisions-and-trade-offs) against the AWS Price List again on 17 November 2026; they had not changed.
 
 Two cost guards are in place: an AWS Budget of $20 a month that excludes credits (with credits included, a budget stays at $0 and never alerts), and a CloudWatch alarm on estimated charges above $10.
 

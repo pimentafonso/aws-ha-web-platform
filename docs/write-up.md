@@ -87,7 +87,15 @@ From Lisbon to dev through CloudFront, at a steady 5 requests a second for 2 min
 
 ## What it cost
 
-Not known yet, and I will not guess. After four sessions, about 7 hours of deployed time in all, the credit balance read $178.79 at 20:46 UTC on 17 November, down from $180. AWS billing lags by hours, so that is not the final figure. I will add the real spend here, and in [measurements.md](measurements.md), once billing has caught up.
+**$2.49**, read from Cost Explorer on 6 December 2026, once billing had caught up. That covers five sessions, about 8½ hours of deployed time, and three weeks of the account-wide stacks:
+
+| What | Cost |
+|---|---|
+| Sessions 1 to 4, dev and prod, 16–17 November | $1.71 |
+| Session 5, the failover fix on dev, 18 November | about $0.13 |
+| Security and CI stacks, 18 November to 6 December | about $0.65 |
+
+Free plan credits paid all of it, and usage inside the free tier was billed at $0, so this is less than the same work would cost on a paid account. What I learned from reading it: the credit balance is no measure of spend. Credits were added while I worked, so the balance went *up* between 17 November and 6 December. The breakdown is in [measurements.md](measurements.md#spend-read-from-aws-billing-on-6-december-2026).
 
 One cost I did find: my first prod session left two KMS keys enabled after the Free plan rolled back two database attempts, at $1 a month each. My leftover check after that session missed them, and the check after the next one found them.
 

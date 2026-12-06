@@ -348,3 +348,30 @@ So on the same database, switching the service from IAM to password sign-in took
 ### Teardown
 
 `bash scripts/destroy.sh dev`: 986 s (17:03:53 to 17:20:19 UTC). Dev was up for 1 h 25 min in all (15:55 to 17:20 UTC). The leftover check (the same list as session 3, plus RDS Proxy) found nothing billable from this project: only the account stacks, the audit bucket and its key.
+
+## Spend, read from AWS billing on 6 December 2026
+
+Billing had caught up by now. I read it with Cost Explorer: `UnblendedCost` for record type `Usage` (the charge before credits are applied), grouped by day and service, for 16 November to 6 December 2026:
+
+```
+aws ce get-cost-and-usage --time-period Start=2026-11-16,End=2026-12-07 --granularity DAILY \
+  --metrics UnblendedCost --filter '{"Dimensions":{"Key":"RECORD_TYPE","Values":["Usage"]}}' \
+  --group-by Type=DIMENSION,Key=SERVICE
+```
+
+Free plan credits paid all of it (record type `Credit` matched `Usage` to the cent), so nothing was charged to the card. Usage inside the free tier is billed at $0 and is not in these figures.
+
+| Period | What ran | Cost |
+| --- | --- | --- |
+| 16–17 November | Sessions 1 to 4, plus the account stacks | $1.71 |
+| 18 November | Session 5, plus the account stacks | $0.17 |
+| 19 November to 6 December | The account stacks only | $0.61 |
+| **Total** | | **$2.49** |
+
+- **Sessions 1 to 4 are one figure.** All four ran on 16 and 17 November, and Cost Explorer only splits by hour if hourly granularity was turned on beforehand. It was not.
+- **Session 5 cost about $0.13.** Of the $0.17 on 18 November, $0.04 is the account stacks' daily cost. The biggest items were RDS ($0.04), ElastiCache ($0.03) and the load balancer ($0.03).
+- **The account stacks cost about $0.037 a day, about $1.12 a month.** Nearly all of it is one KMS key, the audit key, at $1 a month. The rest is S3. CloudTrail, SNS and CloudWatch came to $0.00.
+- **December is an estimate.** November's figures are final. The $0.16 for 1 to 6 December was still marked `Estimated`.
+- **I left out other work on the same account.** After 18 November the account also ran unrelated work, some of it using the same services as this project. I left out anything outside this project's sessions and its account stacks, which I could tell apart by date, Region and service. The account's own total for the same period was $6.06.
+
+The credit balance did not work as a measure of spend. It read $178.79 on 17 November and $193.67 on 6 December, because credits were added in between.
